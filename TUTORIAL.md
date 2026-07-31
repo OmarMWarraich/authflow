@@ -86,5 +86,17 @@ class UserBase(BaseModel):
     isActive: bool
 ```
 
+9. Create a Schema for the User class by adding the following code in Task 4 in shcemas.py:
+```python
+class UserCreate(UserBase):
+    password: str
+
+
+class User(UserBase):
+    id: int
+    class Config:
+        orm_mode = True
+```
+
 
 

@@ -10,6 +10,11 @@ class UserBase(BaseModel):
     country: str
     isActive: bool
 
-# Task 4 - Code Here
+class UserCreate(UserBase):
+    password: str
 
-# ------------------------------
+
+class User(UserBase):
+    id: int
+    class Config:
+        orm_mode = True
