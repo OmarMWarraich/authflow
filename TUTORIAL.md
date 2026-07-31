@@ -61,6 +61,30 @@ And run the following terminal command to execute the application:
 uvicorn main:app --host=0.0.0.0 --reload
 ```
 
+7. Create a model class by adding the following code in `models.py`:
+```python
+
+class UserBase(BaseModel):
+    email: str
+    username: str
+    first_name: str
+    last_name: str
+    gender: str
+    country: str
+    isActive: bool
+```
+
+8. Create a schema for the Base User in the `schemas.py` file:
+```python
+class UserBase(BaseModel):
+    email: str
+    username: str
+    first_name: str
+    last_name: str
+    gender: str
+    country: str
+    isActive: bool
+```
 
 
 

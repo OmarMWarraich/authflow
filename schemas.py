@@ -1,9 +1,14 @@
 from pydantic import BaseModel
 from typing import List
 
-# Task 3 - Code Here
-
-# ------------------------------
+class UserBase(BaseModel):
+    email: str
+    username: str
+    first_name: str
+    last_name: str
+    gender: str
+    country: str
+    isActive: bool
 
 # Task 4 - Code Here
 
