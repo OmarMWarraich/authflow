@@ -9,6 +9,7 @@ AuthFlow is a lightweight REST API for user management built with [FastAPI](http
 - Get a user by ID
 - Get a user by email
 - Update an existing user by email
+- Delete a user by ID
 - Interactive API documentation via Swagger UI
 
 ## Prerequisites
@@ -67,6 +68,7 @@ The SQLite database file `sql_app.db` is created automatically when the app star
 | GET    | `/users/{user_id}`             | Retrieve a user by ID              |
 | GET    | `/users/email/{user_email}`    | Retrieve a user by email address   |
 | PUT    | `/users/`                      | Update an existing user by email   |
+| DELETE | `/users/{user_id}`             | Delete a user by ID                |
 
 ## Testing Endpoints with curl
 
@@ -134,6 +136,14 @@ curl -X 'PUT' \
     "isActive": true,
     "password": "newsecret123"
   }'
+```
+
+### 6. Delete a user by ID
+
+Replace `1` with the actual user ID you want to delete.
+
+```bash
+curl -X 'DELETE' 'http://localhost:8000/users/1'
 ```
 
 ## Notes
