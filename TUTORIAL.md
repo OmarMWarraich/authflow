@@ -113,6 +113,8 @@ def get_db():
       db.close()
 ```
 
+### Task 6
+
 12. Add the following code in the `crud.py` to get users:
 ```python
 def get_users(db: Session, skip: int = 0, limit: int = 100):
@@ -125,5 +127,23 @@ def get_users(db: Session, skip: int = 0, limit: int = 100):
 def read_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     users = crud.get_users(db, skip=skip, limit=limit)
     return users 
+```
+
+### Task 7
+
+14. Add the following code in the `crud.py` to get a user by ID:
+```python
+def get_user(db: Session, user_id: int):
+    return db.query(models.User).filter(models.User.id == user_id).first()
+```
+
+15. Add the following code in the `main.py` file to define the endpoint for getting a user by ID:
+```python
+@app.get("/users/{user_id}", response_model=schemas.User)
+def read_user(user_id: int, db: Session = Depends(get_db)):
+    db_user = crud.get_user(db, user_id=user_id)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
 ```
 
