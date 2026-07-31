@@ -43,7 +43,23 @@ user_management_api/
 ├── sql_app.db
 └── README.md
 ```
+6. Configure the database connection in `database.py`:
 
+Add the following code in the database.py file to set up the database connection using SQLAlchemy:
+
+```python
+SQLALCHEMY_DATABASE_URL = "sqlite:///sql_app.db"
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+```
+
+And run the following terminal command to execute the application:
+```bash
+uvicorn main:app --host=0.0.0.0 --reload
+```
 
 
 
