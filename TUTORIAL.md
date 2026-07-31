@@ -1,0 +1,50 @@
+# Create a REST API with FastAPI for User Management
+
+This tutorial will guide you through creating a simple REST API for user management using FastAPI, a modern web framework for building APIs with Python 3.7+.
+
+## Prerequisites
+Before you begin, ensure you have the following installed on your system:
+- Python 3.7 or higher
+- pip (Python package installer)
+- virtualenv (optional, for creating isolated Python environments)
+
+## Installation
+1. Create a virtual environment (optional but recommended):
+```bash
+python -m venv env
+source env/bin/activate  # On Windows use `env\Scripts\activate`
+```
+2. Install FastAPI and Uvicorn:
+```bash
+pip install fastapi uvicorn
+```
+3. Install Pydantic for data validation:
+```bash
+pip install pydantic
+```
+4. (Optional) Install SQLAlchemy and databases for database interactions:
+```bash
+pip install sqlalchemy databases
+```
+5. Create a new directory for your project and navigate into it:
+```bash
+mkdir user_management_api
+cd user_management_api
+```
+## Project Structure
+Your project structure should look like this:
+```
+user_management_api/
+├── main.py
+├── crud.py
+├── models.py
+├── schemas.py
+├── database.py
+├── sql_app.db
+└── README.md
+```
+
+
+
+
+
