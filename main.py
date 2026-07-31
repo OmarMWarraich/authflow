@@ -7,9 +7,7 @@ import crud
 import models
 import schemas
 
-# Task 5 - Import Here
-
-# ------------------------------
+from database import SessionLocal, engine
 
 app = FastAPI()
 
@@ -19,9 +17,13 @@ async def docs_redirect():
     response = RedirectResponse(url='/docs')
     return response
 
-# Task 5 - Code here
-
-# ------------------------------
+def get_db():
+  db = SessionLocal()
+  try:
+      yield db
+  finally:
+      db.close()
+      
 # Task 6 - Code Here
 
 # ------------------------------

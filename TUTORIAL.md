@@ -86,7 +86,7 @@ class UserBase(BaseModel):
     isActive: bool
 ```
 
-9. Create a Schema for the User class by adding the following code in Task 4 in shcemas.py:
+9. Create a Schema for the User class by adding the following code in `schemas.py`:
 ```python
 class UserCreate(UserBase):
     password: str
@@ -98,5 +98,17 @@ class User(UserBase):
         orm_mode = True
 ```
 
+10. Add the following code in the `main.py` file to import the file:
+```python
+from database import SessionLocal, engine
+```
 
-
+11. Add the following code in the `main.py` file to add a new function:
+```python
+def get_db():
+  db = SessionLocal()
+  try:
+      yield db
+  finally:
+      db.close()
+```
