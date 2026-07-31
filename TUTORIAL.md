@@ -112,3 +112,18 @@ def get_db():
   finally:
       db.close()
 ```
+
+12. Add the following code in the `crud.py` to get users:
+```python
+def get_users(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(models.User).offset(skip).limit(limit).all()
+```
+
+13. Add the following code in the `main.py` file to define the endpoint for getting users:
+```python
+@app.get("/users/", response_model=List[schemas.User])
+def read_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    users = crud.get_users(db, skip=skip, limit=limit)
+    return users 
+```
+
