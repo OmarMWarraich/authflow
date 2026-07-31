@@ -6,35 +6,29 @@ This tutorial will guide you through creating a simple REST API for user managem
 Before you begin, ensure you have the following installed on your system:
 - Python 3.7 or higher
 - pip (Python package installer)
-- virtualenv (optional, for creating isolated Python environments)
 
 ## Installation
-1. Create a virtual environment (optional but recommended):
+
+1. Create a new directory for your project and navigate into it:
 ```bash
-python -m venv env
-source env/bin/activate  # On Windows use `env\Scripts\activate`
+mkdir authflow
+cd authflow
 ```
-2. Install FastAPI and Uvicorn:
+
+2. Create a virtual environment (optional but recommended):
 ```bash
-pip install fastapi uvicorn
+python -m venv .venv
+source .venv/bin/activate  # On Windows use `.venv\Scripts\activate`
 ```
-3. Install Pydantic for data validation:
+
+3. Install FastAPI, Uvicorn, SQLAlchemy, and Pydantic:
 ```bash
-pip install pydantic
-```
-4. (Optional) Install SQLAlchemy and databases for database interactions:
-```bash
-pip install sqlalchemy databases
-```
-5. Create a new directory for your project and navigate into it:
-```bash
-mkdir user_management_api
-cd user_management_api
+pip install fastapi uvicorn sqlalchemy pydantic
 ```
 ## Project Structure
 Your project structure should look like this:
 ```
-user_management_api/
+authflow/
 ├── main.py
 ├── crud.py
 ├── models.py
@@ -45,9 +39,13 @@ user_management_api/
 ```
 6. Configure the database connection in `database.py`:
 
-Add the following code in the database.py file to set up the database connection using SQLAlchemy:
+Add the following code in the `database.py` file to set up the database connection using SQLAlchemy:
 
 ```python
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
 SQLALCHEMY_DATABASE_URL = "sqlite:///sql_app.db"
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
@@ -56,22 +54,31 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 ```
 
-And run the following terminal command to execute the application:
+Run the application:
 ```bash
-uvicorn main:app --host=0.0.0.0 --reload
+uvicorn main:app --host=0.0.0.0 --port=8000 --reload
 ```
 
-7. Create a model class by adding the following code in `models.py`:
-```python
+Visit the interactive documentation at [http://localhost:8000/docs](http://localhost:8000/docs).
 
-class UserBase(BaseModel):
-    email: str
-    username: str
-    first_name: str
-    last_name: str
-    gender: str
-    country: str
-    isActive: bool
+7. Create the User model by adding the following code in `models.py`:
+```python
+from sqlalchemy import Boolean, Column, Integer, String
+from database import Base, engine
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True)
+    username = Column(String, unique=True)
+    first_name = Column(String)
+    last_name = Column(String)
+    gender = Column(String)
+    country = Column(String)
+    isActive = Column(Boolean)
+    hashed_password = Column(String)
+
+Base.metadata.create_all(engine)
 ```
 
 8. Create a schema for the Base User in the `schemas.py` file:
@@ -95,15 +102,18 @@ class UserCreate(UserBase):
 class User(UserBase):
     id: int
     class Config:
-        orm_mode = True
+        from_attributes = True
 ```
 
-10. Add the following code in the `main.py` file to import the file:
+10. Add the following code in the `main.py` file to import the required modules:
 ```python
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy.orm import Session
+from typing import List
 from database import SessionLocal, engine
 ```
 
-11. Add the following code in the `main.py` file to add a new function:
+11. Add the following code in the `main.py` file to create the database dependency:
 ```python
 def get_db():
   db = SessionLocal()
@@ -112,6 +122,66 @@ def get_db():
   finally:
       db.close()
 ```
+
+## API Endpoints
+
+The application exposes the following endpoints:
+
+| Method | Endpoint                       | Description                        |
+|--------|--------------------------------|------------------------------------|
+| GET    | `/`                            | Redirects to Swagger UI            |
+| GET    | `/users/`                      | List all users with pagination     |
+| POST   | `/users/`                      | Create a new user                  |
+| GET    | `/users/{user_id}`             | Retrieve a user by ID              |
+| GET    | `/users/email/{user_email}`    | Retrieve a user by email address   |
+
+## Testing with curl
+
+### 1. Create a new user
+
+```bash
+curl -X 'POST' \
+  'http://localhost:8000/users/' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "alice@example.com",
+    "username": "alice",
+    "first_name": "Alice",
+    "last_name": "Smith",
+    "gender": "female",
+    "country": "USA",
+    "isActive": true,
+    "password": "secret123"
+  }'
+```
+
+### 2. List all users
+
+```bash
+curl -X 'GET' 'http://localhost:8000/users/'
+```
+
+With pagination:
+
+```bash
+curl -X 'GET' 'http://localhost:8000/users/?skip=0&limit=10'
+```
+
+### 3. Get a user by ID
+
+Replace `1` with the actual user ID.
+
+```bash
+curl -X 'GET' 'http://localhost:8000/users/1'
+```
+
+### 4. Get a user by email
+
+```bash
+curl -X 'GET' 'http://localhost:8000/users/email/alice@example.com'
+```
+
+## Tasks
 
 ### Task 6
 
@@ -126,7 +196,7 @@ def get_users(db: Session, skip: int = 0, limit: int = 100):
 @app.get("/users/", response_model=List[schemas.User])
 def read_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     users = crud.get_users(db, skip=skip, limit=limit)
-    return users 
+    return users
 ```
 
 ### Task 7
@@ -164,3 +234,40 @@ def read_user_by_email(user_email: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="User not found")
     return db_user
 ```
+
+### Task 9
+Add the following code in the `crud.py` to create a new user:
+```python
+def create_user(db: Session, user: schemas.UserCreate):
+    fake_hashed_password = hash(user.password)
+    db_user = models.User(
+        email=user.email,
+        hashed_password=fake_hashed_password,
+        username=user.username,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        gender=user.gender,
+        country=user.country,
+        isActive=user.isActive
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+```
+
+Add the following code in the `main.py` file to define the endpoint for creating a new user:
+```python
+@app.post("/users/", response_model=schemas.User)
+def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    db_user = crud.get_user_by_email(db, email=user.email)
+    if db_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    return crud.create_user(db=db, user=user)
+```
+
+## Next Steps
+
+- Replace the placeholder `hash()` password hashing with a proper mechanism such as `passlib[bcrypt]` before using this API in production.
+- Add update and delete endpoints to complete the CRUD functionality.
+- Add authentication and authorization (for example, OAuth2 with JWT) to protect user data.
