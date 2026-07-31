@@ -2,9 +2,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import update
 import models, schemas
 
-# Task 6 - Code Here
+def get_users(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(models.User).offset(skip).limit(limit).all()
 
-# ------------------------------
 # Task 7 - Code Here
 
 # ------------------------------
