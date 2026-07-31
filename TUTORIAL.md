@@ -134,6 +134,7 @@ The application exposes the following endpoints:
 | POST   | `/users/`                      | Create a new user                  |
 | GET    | `/users/{user_id}`             | Retrieve a user by ID              |
 | GET    | `/users/email/{user_email}`    | Retrieve a user by email address   |
+| PUT    | `/users/`                      | Update an existing user by email   |
 
 ## Testing with curl
 
@@ -179,6 +180,26 @@ curl -X 'GET' 'http://localhost:8000/users/1'
 
 ```bash
 curl -X 'GET' 'http://localhost:8000/users/email/alice@example.com'
+```
+
+### 5. Update an existing user
+
+This endpoint looks up the user by `email` and updates all fields sent in the request body.
+
+```bash
+curl -X 'PUT' \
+  'http://localhost:8000/users/' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "alice@example.com",
+    "username": "alice_smith",
+    "first_name": "Alice",
+    "last_name": "Smith-Jones",
+    "gender": "female",
+    "country": "Canada",
+    "isActive": true,
+    "password": "newsecret123"
+  }'
 ```
 
 ## Tasks
@@ -266,8 +287,31 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     return crud.create_user(db=db, user=user)
 ```
 
+### Task 10
+
+Add the following code in `crud.py` to update an existing user by email:
+```python
+def update_user(db: Session, user: schemas.UserCreate):
+    db_user = db.query(models.User).filter(models.User.email == user.email).first()
+    for field in user.__dict__:
+        setattr(db_user, field, getattr(user, field))
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+```
+
+Add the following code in `main.py` to define the endpoint for updating a user:
+```python
+@app.put("/users/", response_model=schemas.User)
+def update_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    db_user = crud.get_user_by_email(db, email=user.email)
+    if db_user:
+        return crud.update_user(db=db, user=user)
+    raise HTTPException(status_code=400, detail="User not Found")
+```
+
 ## Next Steps
 
 - Replace the placeholder `hash()` password hashing with a proper mechanism such as `passlib[bcrypt]` before using this API in production.
-- Add update and delete endpoints to complete the CRUD functionality.
+- Add a delete endpoint to complete the CRUD functionality.
 - Add authentication and authorization (for example, OAuth2 with JWT) to protect user data.

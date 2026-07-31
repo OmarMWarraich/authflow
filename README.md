@@ -8,6 +8,7 @@ AuthFlow is a lightweight REST API for user management built with [FastAPI](http
 - List all users (with pagination)
 - Get a user by ID
 - Get a user by email
+- Update an existing user by email
 - Interactive API documentation via Swagger UI
 
 ## Prerequisites
@@ -65,6 +66,7 @@ The SQLite database file `sql_app.db` is created automatically when the app star
 | POST   | `/users/`                      | Create a new user                  |
 | GET    | `/users/{user_id}`             | Retrieve a user by ID              |
 | GET    | `/users/email/{user_email}`    | Retrieve a user by email address   |
+| PUT    | `/users/`                      | Update an existing user by email   |
 
 ## Testing Endpoints with curl
 
@@ -112,6 +114,26 @@ curl -X 'GET' 'http://localhost:8000/users/1'
 
 ```bash
 curl -X 'GET' 'http://localhost:8000/users/email/alice@example.com'
+```
+
+### 5. Update an existing user
+
+This endpoint looks up the user by `email` and updates all fields sent in the request body.
+
+```bash
+curl -X 'PUT' \
+  'http://localhost:8000/users/' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "alice@example.com",
+    "username": "alice_smith",
+    "first_name": "Alice",
+    "last_name": "Smith-Jones",
+    "gender": "female",
+    "country": "Canada",
+    "isActive": true,
+    "password": "newsecret123"
+  }'
 ```
 
 ## Notes

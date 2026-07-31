@@ -50,9 +50,13 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Email already registered")
     return crud.create_user(db=db, user=user)
 
-# Task 10 - Code Here
+@app.put("/users/", response_model=schemas.User)
+def update_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    db_user = crud.get_user_by_email(db, email=user.email)
+    if db_user:
+        return crud.update_user(db=db, user=user)
+    raise HTTPException(status_code=400, detail="User not Found")
 
-# ------------------------------
 # Task 11 - Code Here
 
 # ------------------------------
