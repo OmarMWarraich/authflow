@@ -147,3 +147,20 @@ def read_user(user_id: int, db: Session = Depends(get_db)):
     return db_user
 ```
 
+### Task 8
+
+16. Add the following code in the `crud.py` to get users by email:
+```python
+def get_user_by_email(db: Session, email: str):
+    return db.query(models.User).filter(models.User.email == email).first()
+```
+
+17. Add the following code in the `main.py` file to define the endpoint for getting a user by email:
+```python
+@app.get("/users/email/{user_email}", response_model=schemas.User)
+def read_user_by_email(user_email: str, db: Session = Depends(get_db)):
+    db_user = crud.get_user_by_email(db, email = user_email)
+    if db_user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return db_user
+```
